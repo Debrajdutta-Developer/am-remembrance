@@ -23,10 +23,10 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "An intimate handmade scrapbook — for the one you can't stop thinking about.",
       },
-      { property: "og:url", content: "https://am-remembrance.lovable.app/" },
+      { property: "og:url", content: "https://am-remembrance.vercel.app/" },
     ],
     links: [
-      { rel: "canonical", href: "https://am-remembrance.lovable.app/" },
+      { rel: "canonical", href: "https://am-remembrance.vercel.app/" },
     ],
     scripts: [
       {
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "A Scrapbook Apology",
-          url: "https://am-remembrance.lovable.app/",
+          url: "https://am-remembrance.vercel.app/",
           inLanguage: "bn",
           description:
             "An intimate handmade Bengali scrapbook apology — a cinematic interactive keepsake.",

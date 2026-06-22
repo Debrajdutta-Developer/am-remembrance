@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://am-remembrance.lovable.app/sitemap.xml
+Sitemap: https://am-remembrance.vercel.app/sitemap.xml

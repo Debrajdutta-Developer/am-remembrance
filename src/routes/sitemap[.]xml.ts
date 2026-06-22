@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://am-remembrance.lovable.app";
+const BASE_URL = "https://am-remembrance.vercel.app";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

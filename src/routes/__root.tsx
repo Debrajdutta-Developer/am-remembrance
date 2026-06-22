@@ -82,8 +82,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "A Scrapbook Apology" },
       { name: "twitter:description", content: "A digital scrapbook apology book with personalized memories and heartfelt messages." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1d617723-5895-4b0d-bd52-3dcaed05b5fd/id-preview-f5f7cd24--2671b6dd-7e94-4859-8519-742daf30e958.lovable.app-1782110331669.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1d617723-5895-4b0d-bd52-3dcaed05b5fd/id-preview-f5f7cd24--2671b6dd-7e94-4859-8519-742daf30e958.lovable.app-1782110331669.png" },
+      { property: "og:image", content: "/og-image.png" },
+      { name: "twitter:image", content: "/og-image.png" },
     ],
     links: [
       {
