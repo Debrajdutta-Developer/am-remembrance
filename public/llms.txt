@@ -1,0 +1,9 @@
+# রাগ কোরো না প্লিজ... — A Scrapbook Apology
+
+> An intimate, handmade Bengali digital scrapbook — a cinematic apology experience built page by page like a real keepsake.
+
+This site is a single, immersive interactive experience: a cozy room with a sealed envelope and a scrapbook the visitor opens, turns through, and lingers in. The content is emotional and personal, written in Bengali with English fragments.
+
+## Pages
+
+- [Home](/): The full scrapbook experience — suspense intro, envelope, page-turning book, and ambient desk mode.
