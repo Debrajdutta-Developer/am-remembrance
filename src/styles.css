@@ -142,3 +142,9 @@
     color: var(--color-foreground);
   }
 }
+
+#lovable-badge {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
