@@ -59,7 +59,13 @@ export function PageContent({ page, total }: { page: ScrapbookPage; total: numbe
             {page.illustration}
           </div>
 
-          {page.photo && <PhotoPlaceholder tilt={page.id % 2 ? -3 : 3} caption={page.caption} />}
+          {page.photo && (
+            <PhotoPlaceholder
+              tilt={page.id % 2 ? -3 : 3}
+              caption={page.caption}
+              seed={page.id}
+            />
+          )}
 
           <div className="mt-auto pt-3">
             <div

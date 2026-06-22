@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { AudioController } from "./AudioController";
 import { Book } from "./Book";
-import { FinalScene } from "./FinalScene";
+import { AmbientDesk } from "./AmbientDesk";
 import { COVER_TITLE } from "./content";
 import deskScene from "@/assets/desk-scene.jpg";
 import bookClosed from "@/assets/book-closed.png";
@@ -147,7 +147,7 @@ export function Experience() {
           </motion.div>
         )}
 
-        {stage === "ending" && <FinalScene key="ending" onReplay={restart} />}
+        {stage === "ending" && <AmbientDesk key="ending" onReplay={restart} />}
       </AnimatePresence>
     </div>
   );
