@@ -23,6 +23,24 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "An intimate handmade scrapbook — for the one you can't stop thinking about.",
       },
+      { property: "og:url", content: "https://am-remembrance.lovable.app/" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://am-remembrance.lovable.app/" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "A Scrapbook Apology",
+          url: "https://am-remembrance.lovable.app/",
+          inLanguage: "bn",
+          description:
+            "An intimate handmade Bengali scrapbook apology — a cinematic interactive keepsake.",
+        }),
+      },
     ],
   }),
   component: Index,
@@ -30,8 +48,13 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <ClientOnly fallback={<div style={{ background: "#0a0508", height: "100vh" }} />}>
-      <Experience />
-    </ClientOnly>
+    <>
+      <h1 className="sr-only">রাগ কোরো না প্লিজ... — A Scrapbook Apology</h1>
+      <main>
+        <ClientOnly fallback={<div style={{ background: "#0a0508", height: "100vh" }} />}>
+          <Experience />
+        </ClientOnly>
+      </main>
+    </>
   );
 }
