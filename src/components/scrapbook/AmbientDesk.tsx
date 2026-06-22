@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, MutableRefObject } from "react";
 import deskScene from "@/assets/desk-scene.jpg";
 import pageTexture from "@/assets/page-texture.jpg";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
@@ -391,7 +392,7 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   );
 }
 
-const chipStyle: React.CSSProperties = {
+const chipStyle: CSSProperties = {
   fontFamily: "'Hind Siliguri', sans-serif",
   fontSize: "0.62rem",
   color: "#f5e0b8",
@@ -869,7 +870,7 @@ function CassetteContent({
   onUploadNew,
 }: {
   url: string | null;
-  audioRef: React.MutableRefObject<HTMLAudioElement | null>;
+  audioRef: MutableRefObject<HTMLAudioElement | null>;
   onUploadNew: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
