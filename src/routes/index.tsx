@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <ClientOnly fallback={<div style={{ background: "#0a0508", height: "100vh" }} />}>
-      {() => <Experience />}
+      <Experience />
     </ClientOnly>
   );
 }
