@@ -3,18 +3,19 @@ import { useState } from "react";
 import { AudioController } from "./AudioController";
 import { Book } from "./Book";
 import { AmbientDesk } from "./AmbientDesk";
+import { Intro } from "./Intro";
 import { COVER_TITLE } from "./content";
 import deskScene from "@/assets/desk-scene.jpg";
 import bookClosed from "@/assets/book-closed.png";
 
-type Stage = "desk" | "opening" | "reading" | "ending";
+type Stage = "intro" | "desk" | "opening" | "reading" | "ending";
 
 export function Experience() {
-  const [stage, setStage] = useState<Stage>("desk");
+  const [stage, setStage] = useState<Stage>("intro");
   const [key, setKey] = useState(0);
 
   const restart = () => {
-    setStage("desk");
+    setStage("intro");
     setKey((k) => k + 1);
   };
 
@@ -30,14 +31,19 @@ export function Experience() {
       {/* Desk backdrop */}
       <motion.div
         initial={{ scale: 1 }}
-        animate={{ scale: stage === "desk" ? 1 : 1.35 }}
+        animate={{ scale: stage === "desk" || stage === "intro" ? 1 : 1.35 }}
         transition={{ duration: 2.4, ease: [0.4, 0, 0.2, 1] }}
         className="absolute inset-0"
         style={{
           backgroundImage: `url(${deskScene})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
-          filter: stage === "reading" ? "brightness(0.45) blur(4px)" : "brightness(0.85)",
+          filter:
+            stage === "reading"
+              ? "brightness(0.45) blur(4px)"
+              : stage === "intro"
+                ? "brightness(0.18)"
+                : "brightness(0.85)",
           transition: "filter 1.6s ease",
         }}
       />
@@ -49,6 +55,17 @@ export function Experience() {
       <AudioController active={stage !== "desk"} />
 
       <AnimatePresence mode="wait">
+        {stage === "intro" && (
+          <motion.div
+            key="intro"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 1.4 } }}
+            className="absolute inset-0"
+          >
+            <Intro onComplete={() => setStage("desk")} />
+          </motion.div>
+        )}
+
         {stage === "desk" && (
           <motion.div
             key="desk"
