@@ -59,7 +59,7 @@ export function Experience() {
           <motion.div
             key="intro"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 1.4 } }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
             className="absolute inset-0"
           >
             <Intro onComplete={() => setStage("desk")} />
