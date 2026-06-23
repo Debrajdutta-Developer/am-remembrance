@@ -109,7 +109,7 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
       if (!musicAudioRef.current) {
         const audio = new Audio("/aaja-sanam.mp3");
         audio.loop = true;
-        audio.volume = 0.75;
+        audio.volume = 0.28;
         musicAudioRef.current = audio;
       }
       musicAudioRef.current.play().catch((e) => console.log("Music box blocked", e));

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam).
-   No external audio files required. Starts unmuted; user can toggle. */
+/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam) with AM radio filter.
+   Starts unmuted; user can toggle. Cozy ambient environment. */
 
 export function AudioController({ active }: { active: boolean }) {
   const [muted, setMuted] = useState(false); // Start unmuted by default
@@ -9,6 +9,7 @@ export function AudioController({ active }: { active: boolean }) {
   const masterRef = useRef<GainNode | null>(null);
   const rainRef = useRef<AudioNode | null>(null);
   const songRef = useRef<HTMLAudioElement | null>(null);
+  const songSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
     return () => {
@@ -18,56 +19,87 @@ export function AudioController({ active }: { active: boolean }) {
   }, []);
 
   const start = async () => {
+    // Initialize AudioContext
+    let ctx = ctxRef.current;
+    if (!ctx) {
+      ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      ctxRef.current = ctx;
+    }
+
+    // Initialize Master Gain Node
+    let master = masterRef.current;
+    if (!master) {
+      master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+      masterRef.current = master;
+    }
+
     // 1. Play the actual downloaded Aaja Sanam audio file
     if (!songRef.current) {
       const audio = new Audio("/aaja-sanam.mp3");
       audio.loop = true;
-      audio.volume = 0.65; // Clearly audible turned up song
+      audio.crossOrigin = "anonymous";
       songRef.current = audio;
     }
-    songRef.current.play().catch((e) => console.log("Song autoplay blocked", e));
+
+    // Connect song to AudioContext exactly once
+    if (!songSourceRef.current && songRef.current) {
+      const source = ctx.createMediaElementSource(songRef.current);
+      songSourceRef.current = source;
+
+      // Radio Filter: Bandpass filter centered around mid frequencies (like a small AM radio speaker)
+      const radioFilter = ctx.createBiquadFilter();
+      radioFilter.type = "bandpass";
+      radioFilter.frequency.value = 1100; // Peak mid-range frequencies
+      radioFilter.Q.value = 1.0; // Narrow band to sound tinny and nostalgic
+
+      // Song Gain Node: very low volume to make it soft and cozy
+      const songGain = ctx.createGain();
+      songGain.gain.value = 0.055; // Cozy radio volume
+
+      // Connect: Source -> Radio EQ Filter -> Volume Gain -> Master Output
+      source.connect(radioFilter).connect(songGain).connect(master);
+    }
+
+    // Start playback
+    songRef.current.play().catch((e) => console.log("Song play blocked", e));
 
     // 2. Play the synthesized rain AudioContext
-    if (ctxRef.current) {
-      await ctxRef.current.resume();
-      if (masterRef.current) {
-        masterRef.current.gain.cancelScheduledValues(ctxRef.current.currentTime);
-        masterRef.current.gain.linearRampToValueAtTime(0.4, ctxRef.current.currentTime + 1.5);
+    if (!rainRef.current) {
+      const bufSize = 2 * ctx.sampleRate;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.02 * white) / 1.02;
+        data[i] = lastOut * 3.5;
       }
-      return;
+      const rain = ctx.createBufferSource();
+      rain.buffer = buf;
+      rain.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 450; // Soft, warm, low-pitched rain (no harsh high hiss)
+
+      const rainGain = ctx.createGain();
+      rainGain.gain.value = 0.22; // Low background rain volume
+
+      rain.connect(lp).connect(rainGain).connect(master);
+      rain.start();
+      rainRef.current = rain;
     }
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    ctxRef.current = ctx;
 
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
-    masterRef.current = master;
-
-    // Rain — pink-ish noise through lowpass
-    const bufSize = 2 * ctx.sampleRate;
-    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufSize; i++) {
-      const white = Math.random() * 2 - 1;
-      lastOut = (lastOut + 0.02 * white) / 1.02;
-      data[i] = lastOut * 3.5;
+    // Resume context if suspended
+    if (ctx.state === "suspended") {
+      await ctx.resume();
     }
-    const rain = ctx.createBufferSource();
-    rain.buffer = buf;
-    rain.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 550; // Slower, softer, warmer rain sound
-    const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.12; // Quieter rain volume to let song shine
-    rain.connect(lp).connect(rainGain).connect(master);
-    rain.start();
-    rainRef.current = rain;
 
-    // fade in
-    master.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 1.5);
+    // Fade in master gain slowly for a cozy transition
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 2.0);
   };
 
   const stop = () => {
