@@ -4,7 +4,7 @@ import type { CSSProperties, MutableRefObject } from "react";
 import deskScene from "@/assets/desk-scene.jpg";
 import pageTexture from "@/assets/page-texture.jpg";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
-import { ENDING_LINE_1, ENDING_LINE_2 } from "./content";
+import { ENDING_LINE_1, ENDING_LINE_2, AAJA_SANAM_MELODY } from "./content";
 
 /* Post-book ambient room. Morning gradually arrives, rain fades, user can
    keep exploring: letter, memory jar, music box, photo wall, candle,
@@ -89,28 +89,47 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
     }
   };
 
-  // Music box: simple synth chime
+  // Music box: Aaja Sanam Madhur Chandni Mein Hum melody
   useEffect(() => {
     if (!music) return;
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 523.25];
-    let i = 0;
-    const interval = window.setInterval(() => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.value = notes[i % notes.length];
-      const now = ctx.currentTime;
-      g.gain.setValueAtTime(0, now);
-      g.gain.linearRampToValueAtTime(0.15, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-      o.connect(g).connect(ctx.destination);
-      o.start(now);
-      o.stop(now + 1.3);
-      i++;
-    }, 420);
+    let active = true;
+    let noteIndex = 0;
+    const beatDuration = 220; // 220ms per beat matches the romantic tempo well
+
+    const playNext = () => {
+      if (!active) return;
+      const currentNote = AAJA_SANAM_MELODY[noteIndex];
+      const frequency = currentNote.f;
+      const durationMs = currentNote.d * beatDuration;
+
+      if (frequency > 0) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle"; // triangle wave has a sweet music box character
+        // Play one octave higher (freq * 2) for a sweet, high-pitched chime
+        o.frequency.value = frequency * 2;
+        const now = ctx.currentTime;
+        g.gain.setValueAtTime(0, now);
+        g.gain.linearRampToValueAtTime(0.12, now + 0.02);
+        
+        // Music box notes ring out longer than their duration
+        const decay = Math.max(0.7, (durationMs / 1000) * 1.5);
+        g.gain.exponentialRampToValueAtTime(0.001, now + decay);
+        
+        o.connect(g).connect(ctx.destination);
+        o.start(now);
+        o.stop(now + decay + 0.1);
+      }
+
+      noteIndex = (noteIndex + 1) % AAJA_SANAM_MELODY.length;
+      setTimeout(playNext, durationMs);
+    };
+
+    playNext();
+
     return () => {
-      clearInterval(interval);
+      active = false;
       ctx.close().catch(() => {});
     };
   }, [music]);

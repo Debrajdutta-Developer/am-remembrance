@@ -314,3 +314,69 @@ export const FINAL_NOTE = {
 
 export const ENDING_LINE_1 = "যদি এখনও একটু রাগ থাকে, তাহলে আরেকবার প্রথম পাতা থেকে পড়ো ❤️";
 export const ENDING_LINE_2 = "তোমার হাসিটাই আমার সবচেয়ে প্রিয়।";
+
+// Melody frequencies
+export const B3 = 246.94;
+export const C4 = 261.63;
+export const D4 = 293.66;
+export const E4 = 329.63;
+export const F4 = 349.23;
+export const G4 = 392.00;
+export const A4 = 440.00;
+export const B4 = 493.88;
+export const C5 = 523.25;
+export const D5 = 587.33;
+export const E5 = 659.25;
+
+export interface MelodyNote {
+  f: number; // frequency (0 for rest)
+  d: number; // duration in beats
+}
+
+export const AAJA_SANAM_MELODY: MelodyNote[] = [
+  // Aaja sanam madhur chandni mein hum
+  { f: G4, d: 2 },
+  { f: C5, d: 2 },
+  { f: B4, d: 1 },
+  { f: C5, d: 1 },
+  { f: D5, d: 1 },
+  { f: C5, d: 1 },
+  { f: B4, d: 1 },
+  { f: A4, d: 1 },
+  { f: B4, d: 1 },
+  { f: G4, d: 3 },
+  { f: 0, d: 2 }, // rest
+
+  // Tum mile to nazaare badal gaye
+  { f: G4, d: 2 },
+  { f: B4, d: 2 },
+  { f: A4, d: 1 },
+  { f: B4, d: 1 },
+  { f: C5, d: 1 },
+  { f: A4, d: 1 },
+  { f: G4, d: 1 },
+  { f: F4, d: 1 },
+  { f: G4, d: 1 },
+  { f: E4, d: 3 },
+  { f: 0, d: 2 }, // rest
+
+  // Sanam mohabaat ke safar mein
+  { f: G4, d: 1.5 },
+  { f: E4, d: 0.5 },
+  { f: F4, d: 1.5 },
+  { f: D4, d: 0.5 },
+  { f: E4, d: 1.5 },
+  { f: C4, d: 0.5 },
+  { f: D4, d: 1.5 },
+  { f: B3, d: 0.5 },
+  { f: C4, d: 2 },
+
+  // hum raahi mil gaye
+  { f: C4, d: 1 },
+  { f: E4, d: 1 },
+  { f: G4, d: 1 },
+  { f: C5, d: 1.5 },
+  { f: B4, d: 0.5 },
+  { f: C5, d: 3 },
+  { f: 0, d: 3 } // rest
+];
