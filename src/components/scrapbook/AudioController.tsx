@@ -56,7 +56,7 @@ export function AudioController({ active }: { active: boolean }) {
 
       // Song Gain Node: very low volume to make it soft and cozy
       const songGain = ctx.createGain();
-      songGain.gain.value = 0.055; // Cozy radio volume
+      songGain.gain.value = 0.11; // Cozy radio volume, turned up slightly
 
       // Connect: Source -> Radio EQ Filter -> Volume Gain -> Master Output
       source.connect(radioFilter).connect(songGain).connect(master);

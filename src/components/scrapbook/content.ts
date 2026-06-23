@@ -380,3 +380,53 @@ export const AAJA_SANAM_MELODY: MelodyNote[] = [
   { f: C5, d: 3 },
   { f: 0, d: 3 } // rest
 ];
+
+export const F5 = 698.46;
+export const G5 = 783.99;
+
+export const LAG_JA_GALE_MELODY: MelodyNote[] = [
+  // Lag ja gale
+  { f: E5, d: 1.5 },
+  { f: D5, d: 0.5 },
+  { f: C5, d: 1.5 },
+  { f: B4, d: 0.5 },
+  { f: A4, d: 2 },
+  { f: 0, d: 1 }, // rest
+
+  // ke phir ye haseen raat
+  { f: B4, d: 1 },
+  { f: C5, d: 1 },
+  { f: D5, d: 1 },
+  { f: C5, d: 1.5 },
+  { f: B4, d: 0.5 },
+  { f: A4, d: 1.5 },
+  { f: G4, d: 0.5 },
+  { f: F4, d: 2 },
+  { f: 0, d: 1 }, // rest
+
+  // ho na ho
+  { f: G4, d: 1 },
+  { f: A4, d: 1 },
+  { f: B4, d: 1 },
+  { f: C5, d: 2 },
+  { f: 0, d: 2 }, // rest
+
+  // Shayad is janam mein
+  { f: E5, d: 1.5 },
+  { f: D5, d: 0.5 },
+  { f: C5, d: 1.5 },
+  { f: B4, d: 0.5 },
+  { f: A4, d: 2 },
+  { f: 0, d: 1 }, // rest
+
+  // mulakat ho na ho
+  { f: B4, d: 1 },
+  { f: C5, d: 1 },
+  { f: D5, d: 1 },
+  { f: G5, d: 1.5 },
+  { f: F5, d: 0.5 },
+  { f: E5, d: 1.5 },
+  { f: D5, d: 0.5 },
+  { f: C5, d: 3 },
+  { f: 0, d: 3 } // rest
+];

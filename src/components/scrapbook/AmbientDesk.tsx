@@ -4,7 +4,7 @@ import type { CSSProperties, MutableRefObject } from "react";
 import deskScene from "@/assets/desk-scene.jpg";
 import pageTexture from "@/assets/page-texture.jpg";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
-import { ENDING_LINE_1, ENDING_LINE_2, AAJA_SANAM_MELODY } from "./content";
+import { ENDING_LINE_1, ENDING_LINE_2, LAG_JA_GALE_MELODY } from "./content";
 
 /* Post-book ambient room. Morning gradually arrives, rain fades, user can
    keep exploring: letter, memory jar, music box, photo wall, candle,
@@ -53,13 +53,13 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   const longPressTimer = useRef<number | null>(null);
   const voiceInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
+  const musicCtxRef = useRef<AudioContext | null>(null);
+  const musicTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
-      if (musicAudioRef.current) {
-        musicAudioRef.current.pause();
-      }
+      if (musicTimerRef.current) window.clearTimeout(musicTimerRef.current);
+      if (musicCtxRef.current) musicCtxRef.current.close().catch(() => {});
     };
   }, []);
 
@@ -101,18 +101,68 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   const toggleMusic = () => {
     if (music) {
       setMusic(false);
-      if (musicAudioRef.current) {
-        musicAudioRef.current.pause();
+      if (musicCtxRef.current) {
+        musicCtxRef.current.close().catch(() => {});
+        musicCtxRef.current = null;
+      }
+      if (musicTimerRef.current) {
+        window.clearTimeout(musicTimerRef.current);
+        musicTimerRef.current = null;
       }
     } else {
       setMusic(true);
-      if (!musicAudioRef.current) {
-        const audio = new Audio("/aaja-sanam.mp3");
-        audio.loop = true;
-        audio.volume = 0.28;
-        musicAudioRef.current = audio;
-      }
-      musicAudioRef.current.play().catch((e) => console.log("Music box blocked", e));
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      musicCtxRef.current = ctx;
+
+      let noteIndex = 0;
+      const beatDuration = 320; // gentle music box speed
+
+      const playNext = () => {
+        if (ctx.state === "closed" || !musicCtxRef.current) return;
+        const currentNote = LAG_JA_GALE_MELODY[noteIndex];
+        const frequency = currentNote.f;
+        const durationMs = currentNote.d * beatDuration;
+
+        if (frequency > 0) {
+          const now = ctx.currentTime;
+
+          // Main metal tine sound (sine with quick pitch attack pluck)
+          const o1 = ctx.createOscillator();
+          const g1 = ctx.createGain();
+          o1.type = "sine";
+          o1.frequency.setValueAtTime(frequency * 1.015, now);
+          o1.frequency.exponentialRampToValueAtTime(frequency, now + 0.015);
+          
+          g1.gain.setValueAtTime(0, now);
+          g1.gain.linearRampToValueAtTime(0.18, now + 0.008); // fast strike
+          const decay = Math.max(0.8, (durationMs / 1000) * 1.8);
+          g1.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+          
+          o1.connect(g1).connect(ctx.destination);
+          o1.start(now);
+          o1.stop(now + decay + 0.1);
+
+          // Metallic bell ring (triangle wave at 2nd harmonic)
+          const o2 = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          o2.type = "triangle";
+          o2.frequency.setValueAtTime(frequency * 2 * 1.015, now);
+          o2.frequency.exponentialRampToValueAtTime(frequency * 2, now + 0.015);
+          
+          g2.gain.setValueAtTime(0, now);
+          g2.gain.linearRampToValueAtTime(0.04, now + 0.008); // bright harmonic ring
+          g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+          
+          o2.connect(g2).connect(ctx.destination);
+          o2.start(now);
+          o2.stop(now + 0.75);
+        }
+
+        noteIndex = (noteIndex + 1) % LAG_JA_GALE_MELODY.length;
+        musicTimerRef.current = window.setTimeout(playNext, durationMs);
+      };
+
+      playNext();
     }
   };
 
