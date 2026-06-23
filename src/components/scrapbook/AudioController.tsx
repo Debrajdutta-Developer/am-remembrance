@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AAJA_SANAM_MELODY } from "./content";
 
-/* Synthesized rain (filtered noise) + soft romantic melody (Aaja Sanam) in a low voice.
-   No external audio files required. Starts muted; user toggles. */
+/* Synthesized rain (filtered noise) + soft romantic melody (Aaja Sanam).
+   No external audio files required. Starts unmuted; user can toggle. */
 
 export function AudioController({ active }: { active: boolean }) {
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false); // Start unmuted by default
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const rainRef = useRef<AudioNode | null>(null);
@@ -53,9 +53,9 @@ export function AudioController({ active }: { active: boolean }) {
     rain.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 1400;
+    lp.frequency.value = 650; // Slower, softer, warmer rain sound
     const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.55;
+    rainGain.gain.value = 0.16; // Turned down rain volume (was 0.55)
     rain.connect(lp).connect(rainGain).connect(master);
     rain.start();
     rainRef.current = rain;
@@ -90,8 +90,8 @@ export function AudioController({ active }: { active: boolean }) {
         
         const now = ctx.currentTime;
         g.gain.setValueAtTime(0, now);
-        // Play in very low voice (0.025 - 0.035 is soft and warm, blending perfectly with rain)
-        g.gain.linearRampToValueAtTime(0.028, now + 0.15); // soft romantic attack
+        // Play in turned up voice (0.16 is clearly audible and sweet)
+        g.gain.linearRampToValueAtTime(0.16, now + 0.15); // soft romantic attack
         g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0); // long sustain decay
         
         osc.connect(g).connect(destinationNode);
@@ -125,6 +125,29 @@ export function AudioController({ active }: { active: boolean }) {
   useEffect(() => {
     if (active && !muted) start();
     if (muted) stop();
+  }, [active, muted]);
+
+  // Autoplay bypass: trigger audio initialization on the first user interaction anywhere on the page
+  useEffect(() => {
+    if (!active || muted) return;
+
+    const handleGesture = () => {
+      if (!ctxRef.current || ctxRef.current.state !== "running") {
+        start().catch(() => {});
+      }
+      cleanup();
+    };
+
+    const cleanup = () => {
+      document.removeEventListener("click", handleGesture);
+      document.removeEventListener("touchstart", handleGesture);
+      document.removeEventListener("keydown", handleGesture);
+    };
+
+    document.addEventListener("click", handleGesture);
+    document.addEventListener("touchstart", handleGesture);
+    document.addEventListener("keydown", handleGesture);
+    return cleanup;
   }, [active, muted]);
 
   // Page flip click sound

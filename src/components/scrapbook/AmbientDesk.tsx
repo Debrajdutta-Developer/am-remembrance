@@ -53,6 +53,15 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   const longPressTimer = useRef<number | null>(null);
   const voiceInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const musicCtxRef = useRef<AudioContext | null>(null);
+  const musicTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (musicTimerRef.current) window.clearTimeout(musicTimerRef.current);
+      if (musicCtxRef.current) musicCtxRef.current.close().catch(() => {});
+    };
+  }, []);
 
   // Morning arrives: fade dawn light over ~30s
   const [dawn, setDawn] = useState(0);
@@ -89,50 +98,53 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
     }
   };
 
-  // Music box: Aaja Sanam Madhur Chandni Mein Hum melody
-  useEffect(() => {
-    if (!music) return;
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    let active = true;
-    let noteIndex = 0;
-    const beatDuration = 220; // 220ms per beat matches the romantic tempo well
-
-    const playNext = () => {
-      if (!active) return;
-      const currentNote = AAJA_SANAM_MELODY[noteIndex];
-      const frequency = currentNote.f;
-      const durationMs = currentNote.d * beatDuration;
-
-      if (frequency > 0) {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = "triangle"; // triangle wave has a sweet music box character
-        // Play one octave higher (freq * 2) for a sweet, high-pitched chime
-        o.frequency.value = frequency * 2;
-        const now = ctx.currentTime;
-        g.gain.setValueAtTime(0, now);
-        g.gain.linearRampToValueAtTime(0.12, now + 0.02);
-        
-        // Music box notes ring out longer than their duration
-        const decay = Math.max(0.7, (durationMs / 1000) * 1.5);
-        g.gain.exponentialRampToValueAtTime(0.001, now + decay);
-        
-        o.connect(g).connect(ctx.destination);
-        o.start(now);
-        o.stop(now + decay + 0.1);
+  const toggleMusic = () => {
+    if (music) {
+      setMusic(false);
+      if (musicTimerRef.current) {
+        window.clearTimeout(musicTimerRef.current);
+        musicTimerRef.current = null;
       }
+      if (musicCtxRef.current) {
+        musicCtxRef.current.close().catch(() => {});
+        musicCtxRef.current = null;
+      }
+    } else {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      musicCtxRef.current = ctx;
+      setMusic(true);
 
-      noteIndex = (noteIndex + 1) % AAJA_SANAM_MELODY.length;
-      setTimeout(playNext, durationMs);
-    };
+      let noteIndex = 0;
+      const beatDuration = 220; // matches a warm chime speed
 
-    playNext();
+      const playNext = () => {
+        if (ctx.state === "closed" || !musicCtxRef.current) return;
+        const currentNote = AAJA_SANAM_MELODY[noteIndex];
+        const frequency = currentNote.f;
+        const durationMs = currentNote.d * beatDuration;
 
-    return () => {
-      active = false;
-      ctx.close().catch(() => {});
-    };
-  }, [music]);
+        if (frequency > 0) {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle"; // sweet chime wave
+          o.frequency.value = frequency * 2; // octave up for sweet music box tone
+          const now = ctx.currentTime;
+          g.gain.setValueAtTime(0, now);
+          g.gain.linearRampToValueAtTime(0.24, now + 0.02); // louder chimes
+          const decay = Math.max(0.7, (durationMs / 1000) * 1.5);
+          g.gain.exponentialRampToValueAtTime(0.001, now + decay);
+          o.connect(g).connect(ctx.destination);
+          o.start(now);
+          o.stop(now + decay + 0.1);
+        }
+
+        noteIndex = (noteIndex + 1) % AAJA_SANAM_MELODY.length;
+        musicTimerRef.current = window.setTimeout(playNext, durationMs);
+      };
+
+      playNext();
+    }
+  };
 
   const randomMemory = () => {
     const text = MEMORIES[Math.floor(Math.random() * MEMORIES.length)];
@@ -261,7 +273,7 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
             {/* Music box */}
             <button
               type="button"
-              onClick={() => setMusic((m) => !m)}
+              onClick={toggleMusic}
               className="flex flex-col items-center gap-1"
               aria-label="Music box"
             >
