@@ -119,6 +119,31 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <div
+        style={{
+          position: "fixed",
+          bottom: "8px",
+          right: "12px",
+          fontSize: "9px",
+          fontFamily: "'Caveat', cursive, sans-serif",
+          color: "#f5e0b8",
+          opacity: 0.18,
+          zIndex: 9999,
+          pointerEvents: "auto",
+          transition: "opacity 0.3s ease",
+          cursor: "default",
+          userSelect: "none",
+          letterSpacing: "0.5px",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = "0.75";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = "0.18";
+        }}
+      >
+        made by debraj dutta
+      </div>
     </QueryClientProvider>
   );
 }
