@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AudioController } from "./AudioController";
 import { Book } from "./Book";
 import { AmbientDesk } from "./AmbientDesk";
@@ -13,6 +13,14 @@ type Stage = "intro" | "desk" | "opening" | "reading" | "ending";
 export function Experience() {
   const [stage, setStage] = useState<Stage>("intro");
   const [key, setKey] = useState(0);
+
+  useEffect(() => {
+    // Preload large assets so they appear immediately when the intro finishes
+    const img1 = new Image();
+    img1.src = bookClosed;
+    const img2 = new Image();
+    img2.src = deskScene;
+  }, []);
 
   const restart = () => {
     setStage("intro");
