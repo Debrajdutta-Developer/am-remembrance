@@ -53,13 +53,13 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   const longPressTimer = useRef<number | null>(null);
   const voiceInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const musicCtxRef = useRef<AudioContext | null>(null);
-  const musicTimerRef = useRef<number | null>(null);
+  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     return () => {
-      if (musicTimerRef.current) window.clearTimeout(musicTimerRef.current);
-      if (musicCtxRef.current) musicCtxRef.current.close().catch(() => {});
+      if (musicAudioRef.current) {
+        musicAudioRef.current.pause();
+      }
     };
   }, []);
 
@@ -101,48 +101,18 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
   const toggleMusic = () => {
     if (music) {
       setMusic(false);
-      if (musicTimerRef.current) {
-        window.clearTimeout(musicTimerRef.current);
-        musicTimerRef.current = null;
-      }
-      if (musicCtxRef.current) {
-        musicCtxRef.current.close().catch(() => {});
-        musicCtxRef.current = null;
+      if (musicAudioRef.current) {
+        musicAudioRef.current.pause();
       }
     } else {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      musicCtxRef.current = ctx;
       setMusic(true);
-
-      let noteIndex = 0;
-      const beatDuration = 220; // matches a warm chime speed
-
-      const playNext = () => {
-        if (ctx.state === "closed" || !musicCtxRef.current) return;
-        const currentNote = AAJA_SANAM_MELODY[noteIndex];
-        const frequency = currentNote.f;
-        const durationMs = currentNote.d * beatDuration;
-
-        if (frequency > 0) {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = "triangle"; // sweet chime wave
-          o.frequency.value = frequency * 2; // octave up for sweet music box tone
-          const now = ctx.currentTime;
-          g.gain.setValueAtTime(0, now);
-          g.gain.linearRampToValueAtTime(0.24, now + 0.02); // louder chimes
-          const decay = Math.max(0.7, (durationMs / 1000) * 1.5);
-          g.gain.exponentialRampToValueAtTime(0.001, now + decay);
-          o.connect(g).connect(ctx.destination);
-          o.start(now);
-          o.stop(now + decay + 0.1);
-        }
-
-        noteIndex = (noteIndex + 1) % AAJA_SANAM_MELODY.length;
-        musicTimerRef.current = window.setTimeout(playNext, durationMs);
-      };
-
-      playNext();
+      if (!musicAudioRef.current) {
+        const audio = new Audio("/aaja-sanam.mp3");
+        audio.loop = true;
+        audio.volume = 0.75;
+        musicAudioRef.current = audio;
+      }
+      musicAudioRef.current.play().catch((e) => console.log("Music box blocked", e));
     }
   };
 
