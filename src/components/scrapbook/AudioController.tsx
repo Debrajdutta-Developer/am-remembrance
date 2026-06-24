@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam) with AM radio filter.
-   Starts unmuted; user can toggle. Cozy ambient environment. */
+/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam).
+   Starts playing unmuted automatically upon the first user interaction anywhere on the website. */
 
 export function AudioController({ active }: { active: boolean }) {
-  const [muted, setMuted] = useState(false); // Start unmuted by default
+  const [muted, setMuted] = useState(false);
+  const [interacted, setInteracted] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const rainRef = useRef<AudioNode | null>(null);
   const songRef = useRef<HTMLAudioElement | null>(null);
-  const songSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
     return () => {
@@ -19,6 +19,8 @@ export function AudioController({ active }: { active: boolean }) {
   }, []);
 
   const start = async () => {
+    if (!active || muted || !interacted) return;
+
     // Initialize AudioContext
     let ctx = ctxRef.current;
     if (!ctx) {
@@ -39,10 +41,9 @@ export function AudioController({ active }: { active: boolean }) {
     if (!songRef.current) {
       const audio = new Audio("/aaja-sanam.mp3");
       audio.loop = true;
-      audio.volume = 0.12; // Direct volume level
+      audio.volume = 0.12; // Cozy volume level
       songRef.current = audio;
     }
-
     songRef.current.play().catch((e) => console.log("Song play blocked", e));
 
     // 2. Play the synthesized rain AudioContext
@@ -62,7 +63,7 @@ export function AudioController({ active }: { active: boolean }) {
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 450; // Soft, warm, low-pitched rain (no harsh high hiss)
+      lp.frequency.value = 450; // Soft, warm, low-pitched rain
 
       const rainGain = ctx.createGain();
       rainGain.gain.value = 0.22; // Low background rain volume
@@ -95,18 +96,16 @@ export function AudioController({ active }: { active: boolean }) {
   };
 
   useEffect(() => {
-    if (active && !muted) start();
-    if (muted) stop();
-  }, [active, muted]);
+    if (active && !muted && interacted) start();
+    if (muted || !active) stop();
+  }, [active, muted, interacted]);
 
   // Autoplay bypass: trigger audio initialization on the first user interaction anywhere on the page
   useEffect(() => {
-    if (!active || muted) return;
+    if (!active || muted || interacted) return;
 
     const handleGesture = () => {
-      if (!ctxRef.current || ctxRef.current.state !== "running" || (songRef.current && songRef.current.paused)) {
-        start().catch(() => {});
-      }
+      setInteracted(true);
       cleanup();
     };
 
@@ -120,7 +119,7 @@ export function AudioController({ active }: { active: boolean }) {
     document.addEventListener("touchstart", handleGesture);
     document.addEventListener("keydown", handleGesture);
     return cleanup;
-  }, [active, muted]);
+  }, [active, muted, interacted]);
 
   // Page flip click sound
   useEffect(() => {
