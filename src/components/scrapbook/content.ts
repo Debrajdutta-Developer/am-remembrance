@@ -315,7 +315,7 @@ export const FINAL_NOTE = {
 export const ENDING_LINE_1 = "যদি এখনও একটু রাগ থাকে, তাহলে আরেকবার প্রথম পাতা থেকে পড়ো ❤️";
 export const ENDING_LINE_2 = "তোমার হাসিটাই আমার সবচেয়ে প্রিয়।";
 
-// Melody frequencies
+// Melody frequencies (Aaja Sanam and Hai Rama)
 export const B3 = 246.94;
 export const C4 = 261.63;
 export const D4 = 293.66;
