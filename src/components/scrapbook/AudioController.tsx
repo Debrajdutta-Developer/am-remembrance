@@ -165,31 +165,5 @@ export function AudioController({ active }: { active: boolean }) {
     return () => window.removeEventListener("scrapbook:flip", handler);
   }, [muted]);
 
-  return (
-    <button
-      type="button"
-      onClick={() => setMuted((m) => !m)}
-      className="fixed top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition"
-      style={{
-        background: "rgba(30,22,16,0.55)",
-        border: "1px solid rgba(240,220,180,0.25)",
-        color: "#f5e4c8",
-      }}
-      aria-label={muted ? "Unmute" : "Mute"}
-    >
-      {muted ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-      ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <path d="M15.5 8.5a5 5 0 010 7" />
-          <path d="M18 6a8 8 0 010 12" />
-        </svg>
-      )}
-    </button>
-  );
+  return null;
 }
