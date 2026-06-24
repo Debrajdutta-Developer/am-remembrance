@@ -4,7 +4,7 @@ import type { CSSProperties, MutableRefObject } from "react";
 import deskScene from "@/assets/desk-scene.jpg";
 import pageTexture from "@/assets/page-texture.jpg";
 import { PhotoPlaceholder } from "./PhotoPlaceholder";
-import { ENDING_LINE_1, ENDING_LINE_2, LAG_JA_GALE_MELODY } from "./content";
+import { ENDING_LINE_1, ENDING_LINE_2, HAI_RAMA_MELODY } from "./content";
 
 /* Post-book ambient room. Morning gradually arrives, rain fades, user can
    keep exploring: letter, memory jar, music box, photo wall, candle,
@@ -119,7 +119,7 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
 
       const playNext = () => {
         if (ctx.state === "closed" || !musicCtxRef.current) return;
-        const currentNote = LAG_JA_GALE_MELODY[noteIndex];
+        const currentNote = HAI_RAMA_MELODY[noteIndex];
         const frequency = currentNote.f;
         const durationMs = currentNote.d * beatDuration;
 
@@ -158,7 +158,7 @@ export function AmbientDesk({ onReplay }: { onReplay: () => void }) {
           o2.stop(now + 0.75);
         }
 
-        noteIndex = (noteIndex + 1) % LAG_JA_GALE_MELODY.length;
+        noteIndex = (noteIndex + 1) % HAI_RAMA_MELODY.length;
         musicTimerRef.current = window.setTimeout(playNext, durationMs);
       };
 

@@ -383,50 +383,49 @@ export const AAJA_SANAM_MELODY: MelodyNote[] = [
 
 export const F5 = 698.46;
 export const G5 = 783.99;
+export const A5 = 880.00;
 
-export const LAG_JA_GALE_MELODY: MelodyNote[] = [
-  // Lag ja gale
-  { f: E5, d: 1.5 },
-  { f: D5, d: 0.5 },
+export const HAI_RAMA_MELODY: MelodyNote[] = [
+  // Hai Rama (G4 -> C5 -> B4)
+  { f: G4, d: 1.5 },
   { f: C5, d: 1.5 },
-  { f: B4, d: 0.5 },
-  { f: A4, d: 2 },
-  { f: 0, d: 1 }, // rest
-
-  // ke phir ye haseen raat
   { f: B4, d: 1 },
+  
+  // ye kya hua (C5 -> D5 -> E5 -> D5)
   { f: C5, d: 1 },
   { f: D5, d: 1 },
-  { f: C5, d: 1.5 },
-  { f: B4, d: 0.5 },
-  { f: A4, d: 1.5 },
-  { f: G4, d: 0.5 },
-  { f: F4, d: 2 },
+  { f: E5, d: 2 },
+  { f: D5, d: 1 },
   { f: 0, d: 1 }, // rest
 
-  // ho na ho
-  { f: G4, d: 1 },
-  { f: A4, d: 1 },
+  // Phool banke sajan (C5 -> D5 -> E5 -> C5 -> D5 -> C5)
+  { f: C5, d: 1 },
+  { f: D5, d: 1 },
+  { f: E5, d: 1.5 },
+  { f: C5, d: 0.5 },
+  { f: D5, d: 1.5 },
+  { f: C5, d: 0.5 },
+
+  // khil gaya (B4 -> A4 -> G4)
   { f: B4, d: 1 },
-  { f: C5, d: 2 },
+  { f: A4, d: 1 },
+  { f: G4, d: 3 },
   { f: 0, d: 2 }, // rest
 
-  // Shayad is janam mein
-  { f: E5, d: 1.5 },
-  { f: D5, d: 0.5 },
+  // Mera aangan (G4 -> C5 -> B4)
+  { f: G4, d: 1.5 },
   { f: C5, d: 1.5 },
-  { f: B4, d: 0.5 },
-  { f: A4, d: 2 },
-  { f: 0, d: 1 }, // rest
-
-  // mulakat ho na ho
   { f: B4, d: 1 },
+
+  // chehek gaya (C5 -> D5 -> E5 -> D5 -> C5 -> B4 -> A4 -> G4)
   { f: C5, d: 1 },
   { f: D5, d: 1 },
-  { f: G5, d: 1.5 },
-  { f: F5, d: 0.5 },
-  { f: E5, d: 1.5 },
-  { f: D5, d: 0.5 },
+  { f: E5, d: 2 },
+  { f: D5, d: 1 },
+  { f: C5, d: 1 },
+  { f: B4, d: 1 },
+  { f: A4, d: 1.5 },
+  { f: G4, d: 0.5 },
   { f: C5, d: 3 },
   { f: 0, d: 3 } // rest
 ];
