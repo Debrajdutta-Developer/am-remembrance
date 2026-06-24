@@ -39,30 +39,10 @@ export function AudioController({ active }: { active: boolean }) {
     if (!songRef.current) {
       const audio = new Audio("/aaja-sanam.mp3");
       audio.loop = true;
-      audio.crossOrigin = "anonymous";
+      audio.volume = 0.12; // Direct volume level
       songRef.current = audio;
     }
 
-    // Connect song to AudioContext exactly once
-    if (!songSourceRef.current && songRef.current) {
-      const source = ctx.createMediaElementSource(songRef.current);
-      songSourceRef.current = source;
-
-      // Radio Filter: Bandpass filter centered around mid frequencies (like a small AM radio speaker)
-      const radioFilter = ctx.createBiquadFilter();
-      radioFilter.type = "bandpass";
-      radioFilter.frequency.value = 1100; // Peak mid-range frequencies
-      radioFilter.Q.value = 1.0; // Narrow band to sound tinny and nostalgic
-
-      // Song Gain Node: very low volume to make it soft and cozy
-      const songGain = ctx.createGain();
-      songGain.gain.value = 0.11; // Cozy radio volume, turned up slightly
-
-      // Connect: Source -> Radio EQ Filter -> Volume Gain -> Master Output
-      source.connect(radioFilter).connect(songGain).connect(master);
-    }
-
-    // Start playback
     songRef.current.play().catch((e) => console.log("Song play blocked", e));
 
     // 2. Play the synthesized rain AudioContext
