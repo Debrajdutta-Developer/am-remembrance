@@ -60,7 +60,7 @@ export function Experience() {
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 55%, transparent 30%, rgba(0,0,0,0.55) 80%)" }} />
       <DustMotes />
 
-      <AudioController active={stage !== "desk"} />
+      <AudioController active={stage !== "ending"} />
 
       <AnimatePresence mode="wait">
         {stage === "intro" && (
