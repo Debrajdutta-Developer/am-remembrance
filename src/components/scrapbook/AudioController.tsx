@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam).
-   Starts playing unmuted automatically upon the first user interaction anywhere on the website. */
+/* Synthesized rain (filtered noise) + actual romantic song audio (Aaja Sanam) with AM radio filter.
+   Starts unmuted; user can toggle. Cozy ambient environment. */
 
 export function AudioController({ active }: { active: boolean }) {
-  const [muted, setMuted] = useState(false);
-  const [interacted, setInteracted] = useState(false);
+  const [muted, setMuted] = useState(false); // Start unmuted by default
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const rainRef = useRef<AudioNode | null>(null);
   const songRef = useRef<HTMLAudioElement | null>(null);
+  const songSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
     return () => {
@@ -19,8 +19,6 @@ export function AudioController({ active }: { active: boolean }) {
   }, []);
 
   const start = async () => {
-    if (!active || muted || !interacted) return;
-
     // Initialize AudioContext
     let ctx = ctxRef.current;
     if (!ctx) {
@@ -41,9 +39,30 @@ export function AudioController({ active }: { active: boolean }) {
     if (!songRef.current) {
       const audio = new Audio("/aaja-sanam.mp3");
       audio.loop = true;
-      audio.volume = 0.12; // Cozy volume level
+      audio.crossOrigin = "anonymous";
       songRef.current = audio;
     }
+
+    // Connect song to AudioContext exactly once
+    if (!songSourceRef.current && songRef.current) {
+      const source = ctx.createMediaElementSource(songRef.current);
+      songSourceRef.current = source;
+
+      // Radio Filter: Bandpass filter centered around mid frequencies (like a small AM radio speaker)
+      const radioFilter = ctx.createBiquadFilter();
+      radioFilter.type = "bandpass";
+      radioFilter.frequency.value = 1100; // Peak mid-range frequencies
+      radioFilter.Q.value = 1.0; // Narrow band to sound tinny and nostalgic
+
+      // Song Gain Node: very low volume to make it soft and cozy
+      const songGain = ctx.createGain();
+      songGain.gain.value = 0.11; // Cozy radio volume, turned up slightly
+
+      // Connect: Source -> Radio EQ Filter -> Volume Gain -> Master Output
+      source.connect(radioFilter).connect(songGain).connect(master);
+    }
+
+    // Start playback
     songRef.current.play().catch((e) => console.log("Song play blocked", e));
 
     // 2. Play the synthesized rain AudioContext
@@ -63,7 +82,7 @@ export function AudioController({ active }: { active: boolean }) {
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 450; // Soft, warm, low-pitched rain
+      lp.frequency.value = 450; // Soft, warm, low-pitched rain (no harsh high hiss)
 
       const rainGain = ctx.createGain();
       rainGain.gain.value = 0.22; // Low background rain volume
@@ -96,16 +115,18 @@ export function AudioController({ active }: { active: boolean }) {
   };
 
   useEffect(() => {
-    if (active && !muted && interacted) start();
-    if (muted || !active) stop();
-  }, [active, muted, interacted]);
+    if (active && !muted) start();
+    if (muted) stop();
+  }, [active, muted]);
 
   // Autoplay bypass: trigger audio initialization on the first user interaction anywhere on the page
   useEffect(() => {
-    if (!active || muted || interacted) return;
+    if (!active || muted) return;
 
     const handleGesture = () => {
-      setInteracted(true);
+      if (!ctxRef.current || ctxRef.current.state !== "running" || (songRef.current && songRef.current.paused)) {
+        start().catch(() => {});
+      }
       cleanup();
     };
 
@@ -119,7 +140,7 @@ export function AudioController({ active }: { active: boolean }) {
     document.addEventListener("touchstart", handleGesture);
     document.addEventListener("keydown", handleGesture);
     return cleanup;
-  }, [active, muted, interacted]);
+  }, [active, muted]);
 
   // Page flip click sound
   useEffect(() => {
@@ -144,5 +165,31 @@ export function AudioController({ active }: { active: boolean }) {
     return () => window.removeEventListener("scrapbook:flip", handler);
   }, [muted]);
 
-  return null;
+  return (
+    <button
+      type="button"
+      onClick={() => setMuted((m) => !m)}
+      className="fixed top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition"
+      style={{
+        background: "rgba(30,22,16,0.55)",
+        border: "1px solid rgba(240,220,180,0.25)",
+        color: "#f5e4c8",
+      }}
+      aria-label={muted ? "Unmute" : "Mute"}
+    >
+      {muted ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.5 8.5a5 5 0 010 7" />
+          <path d="M18 6a8 8 0 010 12" />
+        </svg>
+      )}
+    </button>
+  );
 }
